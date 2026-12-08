@@ -17,6 +17,10 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
   4.39.5, `actions/setup-node` 7.1.0 to 7.2.0 and
   `ossf/scorecard-action` 2.5.0 to 2.6.0, each still pinned by commit
   SHA.
+- The README logo loads from cloudcdn.pro
+  (`https://cloudcdn.pro/jspassgen/v1/logos/jspassgen.svg`, the same
+  bytes) instead of raw.githubusercontent.com, as jspassgen's own README
+  does since 0.0.25.
 
 ### Fixed
 
