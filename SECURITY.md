@@ -12,6 +12,7 @@ not.
 
 | Version | Status | Receives security fixes? |
 | :--- | :--- | :--- |
+| `0.0.26` | Unreleased | Yes |
 | `0.0.25` (latest) | Released 2026-12-08 | Yes |
 | `0.0.24` | Released 2026-11-21 | No |
 | `0.0.23` | Released 2026-11-20 | No |
