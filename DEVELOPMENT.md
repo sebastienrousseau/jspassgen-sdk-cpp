@@ -4,7 +4,7 @@
 
 The single entry point for working on jspassgen-sdk-cpp: the toolchain,
 how to run every CI gate locally, how the tests are laid out, and how a
-release will be made. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules
+release is made. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules
 for a pull request.
 
 ## Toolchain

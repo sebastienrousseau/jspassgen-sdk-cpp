@@ -90,8 +90,8 @@ find_package(jspassgen 0.0.26 CONFIG REQUIRED)  # with CMAKE_PREFIX_PATH=/opt/js
 target_link_libraries(your_app PRIVATE jspassgen::jspassgen)
 ```
 
-The package version file accepts the exact version only. Releases will
-be GitHub releases with a source archive
+The package version file accepts the exact version only. Releases are
+GitHub releases with a source archive
 ([ADR 0002](docs/adr/0002-cmake-package-github-release-no-registry.md));
 there is no vcpkg or Conan package.
 
@@ -174,11 +174,11 @@ conformance kit as its generators land.
 | **`jspassgen-sdk-cpp`** | Native C++17 port on the OS CSPRNG | C++ programs |
 | [`jspassgen.github.io`](https://github.com/sebastienrousseau/jspassgen.github.io) | Source of [jspassgen.com](https://jspassgen.com) | Evaluating the suite |
 
-Every member ships at 0.0.25, the suite's fourth lockstep release: the
-core, CLI, MCP and LSP servers on npm, the Python, Rust, Java and .NET
-SDKs on PyPI, crates.io, Maven Central and NuGet, and the C++ SDK and
-the site as GitHub releases. The table gives each member's purpose, and
-each README's Capabilities at a glance says what works today.
+Every member has shipped 0.0.25, the suite's fourth lockstep release:
+the core, CLI, MCP and LSP servers on npm, the Python, Rust, Java and
+.NET SDKs on PyPI, crates.io, Maven Central and NuGet, and the C++ SDK
+and the site as GitHub releases. The table gives each member's purpose,
+and each README's Capabilities at a glance says what works today.
 
 ---
 
@@ -263,9 +263,8 @@ Runnable examples live in [`examples/`](examples/).
 - Use the JavaScript core, or your platform's CSPRNG with a vetted
   generator, if you need passwords or passphrases from C++ today: this
   library does not generate them yet.
-- Choose another library if you need a tagged release today, a vcpkg or
-  Conan package, or a prebuilt binary: releases will carry a source
-  archive only.
+- Choose another library if you need a vcpkg or Conan package, or a
+  prebuilt binary: releases carry a source archive only.
 - Choose another library if your platform is not Linux, macOS, a BSD or
   Windows: the build fails rather than use a source it does not know to
   be a CSPRNG.

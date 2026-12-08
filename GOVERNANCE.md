@@ -38,7 +38,7 @@ one maintainer, no second approval is required.
 
 ## Releases
 
-Releases will follow the process in
+Releases follow the process in
 [DEVELOPMENT.md](DEVELOPMENT.md#release-model): a signed `v<version>`
 tag. Only the maintainer pushes tags.
 

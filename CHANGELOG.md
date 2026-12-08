@@ -14,6 +14,13 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
   `CITATION.cff`, the SECURITY and SUPPORT tables, the install snippets,
   the bug template, the package test and the README demo.
 
+### Fixed
+
+- The README, DEVELOPMENT.md and GOVERNANCE.md spoke of releases in the
+  future tense, as written before 0.0.22; GitHub releases with a source
+  archive have shipped since. The README's suite paragraph says every
+  member has shipped 0.0.25.
+
 ## [0.0.25] - 2026-12-08
 
 ### Changed
