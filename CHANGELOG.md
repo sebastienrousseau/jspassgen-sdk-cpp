@@ -8,6 +8,13 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
 ## [0.0.25] - Unreleased
 
+### Changed
+
+- Workflow actions, from Dependabot: `github/codeql-action` 4.39.3 to
+  4.39.5, `actions/setup-node` 7.1.0 to 7.2.0 and
+  `ossf/scorecard-action` 2.5.0 to 2.6.0, each still pinned by commit
+  SHA.
+
 ### Fixed
 
 - The release notes' checksums list `SHA256SUMS` itself, so every
