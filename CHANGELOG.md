@@ -8,6 +8,20 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
 ## [0.0.25] - Unreleased
 
+### Changed
+
+- Version 0.0.25, in lockstep with the jspassgen suite: `CMakeLists.txt`,
+  `CITATION.cff`, the SECURITY and SUPPORT tables, the install snippets,
+  the bug template and the package test.
+- Workflow actions, from Dependabot: `github/codeql-action` 4.39.3 to
+  4.39.5, `actions/setup-node` 7.1.0 to 7.2.0 and
+  `ossf/scorecard-action` 2.5.0 to 2.6.0, each still pinned by commit
+  SHA.
+- The README logo loads from cloudcdn.pro
+  (`https://cloudcdn.pro/jspassgen/v1/logos/jspassgen.svg`, the same
+  bytes) instead of raw.githubusercontent.com, as jspassgen's own README
+  does since 0.0.25.
+
 ### Fixed
 
 - The release notes' checksums list `SHA256SUMS` itself, so every
