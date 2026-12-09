@@ -107,8 +107,8 @@ TEST(OsRandomSource, RandomIntStaysInRange) {
                                 64,
                                 100,
                                 7776,
-                                1LL << 31,
-                                (1LL << 62),
+                                static_cast<std::int64_t>(std::uint64_t{1} << 31U),
+                                static_cast<std::int64_t>(std::uint64_t{1} << 62U),
                                 std::numeric_limits<std::int64_t>::max()};
   for (const std::int64_t max : maxes) {
     for (int i = 0; i < 1000; ++i) {
