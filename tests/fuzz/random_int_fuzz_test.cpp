@@ -27,13 +27,13 @@ using Words = std::vector<std::uint64_t>;
 constexpr std::uint64_t kAllOnes = std::numeric_limits<std::uint64_t>::max();
 constexpr std::int64_t kLowest = std::numeric_limits<std::int64_t>::min();
 constexpr std::int64_t kHighest = std::numeric_limits<std::int64_t>::max();
-constexpr std::int64_t kTwoTo61 = std::int64_t{1} << 61U;
-constexpr std::int64_t kTwoTo62 = std::int64_t{1} << 62U;
+constexpr auto kTwoTo61 = static_cast<std::int64_t>(std::uint64_t{1} << 61U);
+constexpr auto kTwoTo62 = static_cast<std::int64_t>(std::uint64_t{1} << 62U);
 
-const std::vector<std::int64_t> kRejectedMax = {kLowest, -7776, -1, 0};
+constexpr std::int64_t kRejectedMax[] = {kLowest, -7776, -1, 0};
 // Small bounds, powers of two, and large bounds whose thresholds
 // reject up to a quarter of all words.
-const std::vector<std::int64_t> kAcceptedMax = {
+constexpr std::int64_t kAcceptedMax[] = {
     1, 2, 3, 6, 10, 26, 62, 94, 7776, kTwoTo61, 3 * kTwoTo61, kTwoTo62 + 1, kHighest};
 
 // The input format of check_random_int_contract(): max, then the words,

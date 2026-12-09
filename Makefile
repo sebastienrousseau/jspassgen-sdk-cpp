@@ -2,31 +2,34 @@
 #
 # `make check` is the gate: version files, format, file size, the
 # complexity ceilings, build with warnings as errors, tests, the example
-# run once, and clang-tidy. A missing clang-format, clang-tidy or
-# rust-code-analysis-cli is reported and skipped locally; CI always has
-# them.
+# run once, the coverage floors, and clang-tidy. A missing clang-format,
+# clang-tidy, rust-code-analysis-cli or gcovr is reported and skipped
+# locally; CI always has them.
 
 CMAKE        ?= cmake
 CTEST        ?= ctest
 CLANG_FORMAT ?= clang-format
 CLANG_TIDY   ?= clang-tidy
 RCA          ?= rust-code-analysis-cli
+GCOVR        ?= gcovr
 VHS          ?= vhs
 BUILD_DIR    ?= build
 BUILD_TYPE   ?= Debug
 CMAKE_ARGS   ?=
 PKG_DIR      ?= build-package
 FUZZ_DIR     ?= build-fuzz
+API_DIR      ?= build-api
+COV_DIR      ?= build-coverage
 FUZZ_SECONDS ?= 60
 FUZZ_FLAGS   ?= -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=undefined
 
 SOURCES = $(shell find include src tests examples -type f \( -name '*.cpp' -o -name '*.hpp' \) | sort)
 TIDY_SOURCES = $(shell find src tests examples -type f -name '*.cpp' -not -path 'tests/package/*' | sort)
 
-.PHONY: check configure build test example package-test fuzz demo format format-check \
-        filesize versions complexity tidy clean
+.PHONY: check configure build test example coverage package-test api-check fuzz demo \
+        format format-check filesize versions complexity tidy clean
 
-check: versions format-check filesize complexity test example tidy
+check: versions format-check filesize complexity test example coverage tidy
 
 configure:
 	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) \
@@ -42,6 +45,13 @@ test: build
 example: build
 	$(BUILD_DIR)/jspassgen_random_draws
 
+# Line and branch coverage of the library from ctest, built with GCC's
+# --coverage and measured by gcovr 8.9, held at the floors in
+# scripts/coverage.sh (DEVELOPMENT.md, "Coverage"). Without gcovr, or
+# off Linux and GCC, it is reported and skipped; CI always runs it.
+coverage:
+	CMAKE=$(CMAKE) CTEST=$(CTEST) GCOVR=$(GCOVR) ./scripts/coverage.sh $(COV_DIR)
+
 # Install into a staging prefix and build tests/package against it with
 # find_package(jspassgen CONFIG): the installed package works.
 package-test:
@@ -54,6 +64,12 @@ package-test:
 	  -DCMAKE_PREFIX_PATH=$(abspath $(PKG_DIR))/prefix
 	$(CMAKE) --build $(PKG_DIR)/consumer
 	$(PKG_DIR)/consumer/consumer
+
+# Source compatibility with the previous v* release: its examples and
+# the tests that include only public headers, compiled and linked (not
+# run) against this tree. Passes when there is no earlier tag.
+api-check:
+	CMAKE=$(CMAKE) ./scripts/api-check.sh $(API_DIR)
 
 # Build the random_int() libFuzzer target with Clang (CXX=clang++),
 # ASan and UBSan, and fuzz it for FUZZ_SECONDS. ctest replays its seed
@@ -101,4 +117,4 @@ tidy: configure
 	else echo "$(CLANG_TIDY) not found: clang-tidy skipped (CI runs it)"; fi
 
 clean:
-	rm -rf $(BUILD_DIR) $(PKG_DIR) $(FUZZ_DIR) build-demo
+	rm -rf $(BUILD_DIR) $(PKG_DIR) $(FUZZ_DIR) $(API_DIR) $(COV_DIR) build-demo

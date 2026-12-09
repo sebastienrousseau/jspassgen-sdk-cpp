@@ -61,19 +61,30 @@ jobs:
           version=$(scripts/check-release-tag.sh "$TAG" "$PROJECT" "$GITHUB_SHA")
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Cache rust-code-analysis-cli
-        id: rca-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/rust-code-analysis-cli
-          key: rca-0.0.25-${{ runner.os }}
-
+      # Installed fresh on every release, never restored from a cache: a
+      # cache written by another workflow run could hand the release a
+      # poisoned binary.
       - name: Install rust-code-analysis-cli
-        if: steps.rca-cache.outputs.cache-hit != 'true'
         run: cargo install rust-code-analysis-cli --version 0.0.25 --locked
 
+      # The clang-tidy CI's lint job and mise.toml use.
+      - name: Install clang-tidy 23.1.6
+        run: |
+          pipx install clang-tidy==23.1.6
+          echo "CLANG_TIDY=$(pipx environment --value PIPX_BIN_DIR)/clang-tidy" >> "$GITHUB_ENV"
+
+      # The gcovr CI's coverage job and mise.toml use, for the coverage
+      # floors in `make check`.
+      - name: Install gcovr 8.9
+        run: |
+          pipx install gcovr==8.9
+          gcovr="$(pipx environment --value PIPX_BIN_DIR)/gcovr"
+          version=$("$gcovr" --version)
+          grep -qx 'gcovr 8\.9' <<< "$version"
+          echo "GCOVR=${gcovr}" >> "$GITHUB_ENV"
+
       - name: Gate (make check)
-        run: make check CLANG_FORMAT=clang-format-18 CLANG_TIDY=clang-tidy-18
+        run: make check CLANG_FORMAT=clang-format-18 CLANG_TIDY="$CLANG_TIDY" GCOVR="$GCOVR"
 
       - name: Source archive and checksum
         env:

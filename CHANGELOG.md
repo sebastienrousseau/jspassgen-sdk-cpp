@@ -6,6 +6,79 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
+## [0.0.26] - 2026-12-10
+
+### Added
+
+- The README's Security section links the project's [OpenSSF Best
+  Practices entry](https://www.bestpractices.dev/projects/17857), which
+  reached the passing level on 2026-12-09.
+- `make api-check` and the CI `api` job: source compatibility with the
+  previous release, since the SDK ships as source (ADR 0002).
+  `scripts/api-check.sh` takes the last `v*` tag before the version in
+  `CMakeLists.txt` and compiles and links, without running, that
+  release's `examples/` and the tests that include only public headers
+  against this tree's headers and library (`tests/api/`). Any compile
+  or link error fails it; with no earlier tag it says so and passes.
+  Against v0.0.25 it builds 2 programs and 3 test files. DEVELOPMENT.md
+  no longer lists the check as missing for want of a release.
+- A coverage gate: `make coverage` (`scripts/coverage.sh`), run by
+  `make check` and by the CI `coverage` job. It builds the library and
+  the tests with GCC's `--coverage`, runs ctest, and has gcovr 8.9
+  measure the line and branch coverage of `src/` and
+  `include/jspassgen/` only, each source line counted once, with
+  nothing excluded. The floors are the measured values rounded down,
+  92% of lines (37 of 40) and 67% of branches (19 of 28), the same
+  counts with GCC 13 and GCC 16, and they only rise. What is not
+  covered is the handling of a failed `getrandom` and the exception
+  edges GCC counts on calls that throw only when `getrandom` or an
+  allocation fails: DEVELOPMENT.md lists each line and branch and why
+  a test cannot reach it without a seam. `mise.toml` pins gcovr 8.9,
+  which the coverage job, the release gate and the devcontainer install
+  with pipx. DEVELOPMENT.md no longer lists the gate as missing.
+
+### Changed
+
+- Dependabot waits 7 days after a release before it proposes an update
+  (`cooldown` `default-days: 7` on every ecosystem in
+  `.github/dependabot.yml`), the minimum release age applied to every
+  dependency. Security updates are not delayed.
+- Version 0.0.26, in lockstep with the jspassgen suite: `CMakeLists.txt`,
+  `CITATION.cff`, the SECURITY and SUPPORT tables, the install snippets,
+  the bug template, the package test and the README demo.
+- One clang-tidy for CI and local runs: 23.1.6, the PyPI wheel.
+  `mise.toml` pins it, and the CI lint job, the release gate and the
+  devcontainer install it with pipx in place of the apt clang-tidy 18
+  (18.1.3 in CI; `mise.toml` pinned 18.1.8), which cannot parse GCC 16's
+  libstdc++ headers, so `make tidy` failed locally. clang-format stays
+  at 18. The seven findings clang-tidy 23.1.6 reports in the tests are
+  fixed in the code: no check is disabled and no `NOLINT` added.
+- `mise.toml` pins what CI runs: codespell 2.4.3 (was 2.4.1), which
+  `actions-codespell` v2.4.3 installs, and REUSE 6.3.0 (was 6.2.0), the
+  `fsfe/reuse:6` image `reuse-action` v6.0.0 runs. It pins uv 0.13.12,
+  through which mise installs the `pipx:` tools, so `mise install` works
+  with no global tools, and Node 24.23.0 instead of `24`, which could
+  resolve to an older 24.x such as 24.14.0: 24.23.0 bundles npm 11.21.3,
+  which honours `min-release-age`, and 24.14.0's npm 11.9.0 ignores it.
+- The README demo loads from cloudcdn.pro, the only host for images, as
+  `https://cloudcdn.pro/jspassgen-sdk-cpp/v1/images/demo-0.0.26.gif`,
+  instead of raw.githubusercontent.com. That path is immutable, so each
+  re-rendered GIF gets a new versioned name: `scripts/readme-check.sh`
+  requires that form, and the release runbook in DEVELOPMENT.md
+  publishes `.github/demo.gif`, still the source `make demo` renders,
+  under the new name.
+- The release workflow installs rust-code-analysis-cli fresh on every
+  tag (`cargo install --locked --version 0.0.25`) instead of restoring
+  it with `actions/cache`, so a cache written by another workflow run
+  cannot reach a release (zizmor `cache-poisoning`).
+
+### Fixed
+
+- The README, DEVELOPMENT.md and GOVERNANCE.md spoke of releases in the
+  future tense, as written before 0.0.22; GitHub releases with a source
+  archive have shipped since. The README's suite paragraph says every
+  member has shipped 0.0.26.
+
 ## [0.0.25] - 2026-12-08
 
 ### Changed

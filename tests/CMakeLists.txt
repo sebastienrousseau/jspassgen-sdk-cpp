@@ -37,3 +37,10 @@ jspassgen_warnings(jspassgen_tests)
 
 include(GoogleTest)
 gtest_discover_tests(jspassgen_tests DISCOVERY_MODE PRE_TEST)
+
+# `make api-check` (scripts/api-check.sh) sets JSPASSGEN_API_BASELINE to
+# the previous release's tree; api/ compiles its examples and
+# public-header tests against this library.
+if(JSPASSGEN_API_BASELINE)
+  add_subdirectory(api)
+endif()
