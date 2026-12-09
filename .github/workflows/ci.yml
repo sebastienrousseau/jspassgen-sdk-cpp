@@ -33,11 +33,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # clang-tidy from the PyPI wheel mise.toml pins, so CI and local
+      # runs report the same findings.
+      - name: Install clang-tidy 23.1.6
+        run: |
+          pipx install clang-tidy==23.1.6
+          echo "CLANG_TIDY=$(pipx environment --value PIPX_BIN_DIR)/clang-tidy" >> "$GITHUB_ENV"
+
       - name: Tool versions
         run: |
           cmake --version
           clang-format-18 --version
-          clang-tidy-18 --version
+          "$CLANG_TIDY" --version
+          "$CLANG_TIDY" --version | grep -q 'LLVM version 23\.1\.6$'
 
       - name: Version files agree
         run: make versions
@@ -63,7 +71,7 @@ jobs:
         run: make complexity
 
       - name: clang-tidy (bugprone, performance, complexity ceilings)
-        run: make tidy CLANG_TIDY=clang-tidy-18
+        run: make tidy CLANG_TIDY="$CLANG_TIDY"
 
   build:
     name: Build and unit tests (${{ matrix.name }})

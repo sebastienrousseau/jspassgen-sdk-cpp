@@ -13,6 +13,20 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 - Version 0.0.26, in lockstep with the jspassgen suite: `CMakeLists.txt`,
   `CITATION.cff`, the SECURITY and SUPPORT tables, the install snippets,
   the bug template, the package test and the README demo.
+- One clang-tidy for CI and local runs: 23.1.6, the PyPI wheel.
+  `mise.toml` pins it, and the CI lint job, the release gate and the
+  devcontainer install it with pipx in place of the apt clang-tidy 18
+  (18.1.3 in CI; `mise.toml` pinned 18.1.8), which cannot parse GCC 16's
+  libstdc++ headers, so `make tidy` failed locally. clang-format stays
+  at 18. The seven findings clang-tidy 23.1.6 reports in the tests are
+  fixed in the code: no check is disabled and no `NOLINT` added.
+- `mise.toml` pins what CI runs: codespell 2.4.3 (was 2.4.1), which
+  `actions-codespell` v2.4.3 installs, and REUSE 6.3.0 (was 6.2.0), the
+  `fsfe/reuse:6` image `reuse-action` v6.0.0 runs. It pins uv 0.13.12,
+  through which mise installs the `pipx:` tools, so `mise install` works
+  with no global tools, and Node 24.23.0 instead of `24`, which could
+  resolve to an older 24.x such as 24.14.0: 24.23.0 bundles npm 11.21.3,
+  which honours `min-release-age`, and 24.14.0's npm 11.9.0 ignores it.
 
 ### Fixed
 

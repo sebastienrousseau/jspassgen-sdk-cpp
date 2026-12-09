@@ -14,20 +14,22 @@ for a pull request.
 | A C++17 compiler | GCC or Clang 18 in CI on Linux, Apple Clang on macOS, MSVC on Windows | Everything |
 | CMake | 3.20 or newer (CI: the runner's) | Configure, build, install |
 | clang-format | 18 | `make format-check` |
-| clang-tidy | 18 | `make tidy` |
+| clang-tidy | 23.1.6, the PyPI wheel (`mise install`, or `pipx install clang-tidy==23.1.6`) | `make tidy` |
 | rust-code-analysis-cli | 0.0.25 (`cargo install --locked`) | `make complexity` |
 | Python | 3.12 or newer | The scripts in `scripts/` |
 | vhs, ttyd, ffmpeg | Any recent | `make demo` only |
 
 GoogleTest 1.18.0 is fetched by CMake from its release archive pinned by
 SHA-256; there is nothing to install for it. `mise.toml` pins the tools
-mise can install (`mise install`).
+mise can install (`mise install`), at the versions CI runs. clang-tidy
+23.1.6 is the one clang-tidy for CI and local runs: clang-tidy 18 cannot
+parse the libstdc++ headers of GCC 16.
 
 ## Every CI gate, locally
 
 | CI job (workflow) | Local command | What it checks |
 | :--- | :--- | :--- |
-| Format, file size, complexity and clang-tidy (`ci.yml`, `lint`) | `make versions format-check filesize complexity tidy` | Version files agree, clang-format 18, 500 lines per file, the AGENTS.md complexity ceilings, clang-tidy |
+| Format, file size, complexity and clang-tidy (`ci.yml`, `lint`) | `make versions format-check filesize complexity tidy` | Version files agree, clang-format 18, 500 lines per file, the AGENTS.md complexity ceilings, clang-tidy 23.1.6 |
 | Build and unit tests, GCC and Clang with ASan and UBSan (`ci.yml`, `build`) | `make test example`; with sanitizers `make test CMAKE_ARGS="-DCMAKE_CXX_FLAGS='-fsanitize=address,undefined' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'"` | Warnings as errors, ctest, the example runs |
 | macOS and Windows (`ci.yml`, `platforms`) | `cmake -S . -B build -DJSPASSGEN_WERROR=ON && cmake --build build && ctest --test-dir build` | The `arc4random_buf` and `BCryptGenRandom` backends |
 | Fuzz `random_int` (`ci.yml`, `fuzz`) | `make fuzz CXX=clang++-18` (`FUZZ_SECONDS`, default 60) | The libFuzzer target `tests/fuzz/random_int_fuzz.cpp`, built with ASan and UBSan, holds the `random_int` contract for 60 seconds of generated input |
