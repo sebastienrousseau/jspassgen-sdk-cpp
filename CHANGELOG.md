@@ -10,6 +10,9 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
 ### Added
 
+- The README's Security section links the project's [OpenSSF Best
+  Practices entry](https://www.bestpractices.dev/projects/17857), which
+  reached the passing level on 2026-12-09.
 - `make api-check` and the CI `api` job: source compatibility with the
   previous release, since the SDK ships as source (ADR 0002).
   `scripts/api-check.sh` takes the last `v*` tag before the version in

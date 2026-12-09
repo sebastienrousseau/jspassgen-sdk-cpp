@@ -302,6 +302,9 @@ unchecked: the tests include a chi-square check that a plain modulo
 fails and `random_int` passes. Releases come from signed annotated tags
 and carry a source archive and `SHA256SUMS`.
 
+The project holds the
+[OpenSSF Best Practices passing badge](https://www.bestpractices.dev/projects/17857).
+
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ---
