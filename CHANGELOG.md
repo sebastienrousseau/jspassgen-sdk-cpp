@@ -39,6 +39,10 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
 ### Changed
 
+- Dependabot waits 7 days after a release before it proposes an update
+  (`cooldown` `default-days: 7` on every ecosystem in
+  `.github/dependabot.yml`), the minimum release age applied to every
+  dependency. Security updates are not delayed.
 - Version 0.0.26, in lockstep with the jspassgen suite: `CMakeLists.txt`,
   `CITATION.cff`, the SECURITY and SUPPORT tables, the install snippets,
   the bug template, the package test and the README demo.

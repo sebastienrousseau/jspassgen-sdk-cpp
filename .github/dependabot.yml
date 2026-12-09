@@ -4,8 +4,13 @@
 # in tests/CMakeLists.txt is reviewed by hand. It does track the
 # workflow actions.
 version: 2
+# Every ecosystem waits 7 days after a release before it proposes an
+# update (cooldown), the minimum release age applied to every
+# dependency. A cooldown never delays a security update.
 updates:
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
