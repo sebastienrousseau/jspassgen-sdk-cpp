@@ -46,6 +46,10 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
   requires that form, and the release runbook in DEVELOPMENT.md
   publishes `.github/demo.gif`, still the source `make demo` renders,
   under the new name.
+- The release workflow installs rust-code-analysis-cli fresh on every
+  tag (`cargo install --locked --version 0.0.25`) instead of restoring
+  it with `actions/cache`, so a cache written by another workflow run
+  cannot reach a release (zizmor `cache-poisoning`).
 
 ### Fixed
 
