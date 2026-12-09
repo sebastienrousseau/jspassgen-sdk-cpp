@@ -73,8 +73,18 @@ jobs:
           pipx install clang-tidy==23.1.6
           echo "CLANG_TIDY=$(pipx environment --value PIPX_BIN_DIR)/clang-tidy" >> "$GITHUB_ENV"
 
+      # The gcovr CI's coverage job and mise.toml use, for the coverage
+      # floors in `make check`.
+      - name: Install gcovr 8.9
+        run: |
+          pipx install gcovr==8.9
+          gcovr="$(pipx environment --value PIPX_BIN_DIR)/gcovr"
+          version=$("$gcovr" --version)
+          grep -qx 'gcovr 8\.9' <<< "$version"
+          echo "GCOVR=${gcovr}" >> "$GITHUB_ENV"
+
       - name: Gate (make check)
-        run: make check CLANG_FORMAT=clang-format-18 CLANG_TIDY="$CLANG_TIDY"
+        run: make check CLANG_FORMAT=clang-format-18 CLANG_TIDY="$CLANG_TIDY" GCOVR="$GCOVR"
 
       - name: Source archive and checksum
         env:

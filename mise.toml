@@ -5,8 +5,9 @@
 # lint job runs), clang-tidy 23.1.6 (the PyPI wheel the lint and release
 # jobs install; it also parses GCC 16's libstdc++ headers, which
 # clang-tidy 18 cannot), rust-code-analysis-cli (ci.yml), codespell
-# (actions-codespell v2.4.3 in docs-lint.yml) and REUSE (reuse-action
-# v6.0.0 runs the fsfe/reuse:6 image, 6.3.0). Python runs the gate
+# (actions-codespell v2.4.3 in docs-lint.yml), REUSE (reuse-action
+# v6.0.0 runs the fsfe/reuse:6 image, 6.3.0) and gcovr 8.9 (the version
+# the coverage and release jobs install). Python runs the gate
 # scripts; Node runs markdownlint (24.23.0 bundles npm 11.21.3, which
 # honours min-release-age). uv is how mise installs the pipx: tools, so
 # `mise install` works with no global tools. The C++ compilers and CMake
@@ -20,3 +21,4 @@ uv = "0.13.12"
 "cargo:rust-code-analysis-cli" = "0.0.25"
 "pipx:codespell" = "2.4.3"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
+"pipx:gcovr" = "8.9"

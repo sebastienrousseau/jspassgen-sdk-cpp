@@ -276,20 +276,24 @@ Runnable examples live in [`examples/`](examples/).
 ```bash
 git clone https://github.com/sebastienrousseau/jspassgen-sdk-cpp.git
 cd jspassgen-sdk-cpp
-make check          # versions, format, file size, complexity, -Werror build, ctest, example, clang-tidy
+make check          # versions, format, file size, complexity, -Werror build, ctest, example, coverage, clang-tidy
+make coverage       # line and branch coverage of the library, held at its floors (GCC, gcovr)
 make package-test   # install to a prefix, build and run a consumer with find_package
 make api-check      # compile and link the last release's examples and tests against this tree
 make demo           # re-render .github/demo.gif with VHS
 ```
 
 `make check` builds with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow
--Werror` and runs the GoogleTest suite through ctest. clang-format,
-clang-tidy and rust-code-analysis run when installed and say so when they
-are not. CI adds GCC and Clang builds with ASan and UBSan, macOS and
-Windows builds, the package test, the API compatibility check against
-the last release tag, CodeQL, Scorecard, the DCO check and the docs
-lint. [`DEVELOPMENT.md`](DEVELOPMENT.md) maps every CI gate to
-its local command.
+-Werror`, runs the GoogleTest suite through ctest, and holds the
+library's line and branch coverage at the floors
+[`DEVELOPMENT.md`](DEVELOPMENT.md#coverage) states and explains.
+clang-format, clang-tidy, rust-code-analysis and gcovr run when
+installed and say so when they are not. CI adds GCC and Clang builds
+with ASan and UBSan, macOS and Windows builds, the package test, the
+API compatibility check against the last release tag, CodeQL,
+Scorecard, the DCO check and the docs lint.
+[`DEVELOPMENT.md`](DEVELOPMENT.md) maps every CI gate to its local
+command.
 
 ---
 

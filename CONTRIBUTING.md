@@ -13,14 +13,15 @@ safer or easier to use.
 Everything CI checks, you can run locally:
 
 ```sh
-make check            # versions, format, file size, complexity, -Werror build, ctest, example, clang-tidy
+make check            # versions, format, file size, complexity, -Werror build, ctest, example, coverage, clang-tidy
 make package-test     # the installed CMake package
 make api-check        # the last release's examples and tests still compile and link
 ```
 
-`make check` skips clang-format, clang-tidy and rust-code-analysis-cli,
-and says so, when they are not installed; CI always runs them.
-`mise install` installs the versions CI uses.
+`make check` skips clang-format, clang-tidy, rust-code-analysis-cli and
+gcovr, and says so, when they are not installed (and the coverage gate
+off Linux or without GCC); CI always runs them. `mise install` installs
+the versions CI uses.
 
 ## The README demo
 
@@ -51,7 +52,9 @@ release model, step 2).
   `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror` (MSVC
   `/W4 /WX`); fix the cause rather than adding `NOLINT` or a pragma.
 - **Tests with the change**, in the same commit, seen to fail before
-  the fix.
+  the fix. Line and branch coverage of the library stays at or above
+  its floors (`make coverage`); a change that covers more raises them,
+  and none lowers them or excludes code to meet them.
 - **Never log** generated values or secrets, and never put them in an
   exception message.
 

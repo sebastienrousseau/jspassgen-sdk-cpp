@@ -22,6 +22,20 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
   or link error fails it; with no earlier tag it says so and passes.
   Against v0.0.25 it builds 2 programs and 3 test files. DEVELOPMENT.md
   no longer lists the check as missing for want of a release.
+- A coverage gate: `make coverage` (`scripts/coverage.sh`), run by
+  `make check` and by the CI `coverage` job. It builds the library and
+  the tests with GCC's `--coverage`, runs ctest, and has gcovr 8.9
+  measure the line and branch coverage of `src/` and
+  `include/jspassgen/` only, each source line counted once, with
+  nothing excluded. The floors are the measured values rounded down,
+  92% of lines (37 of 40) and 67% of branches (19 of 28), the same
+  counts with GCC 13 and GCC 16, and they only rise. What is not
+  covered is the handling of a failed `getrandom` and the exception
+  edges GCC counts on calls that throw only when `getrandom` or an
+  allocation fails: DEVELOPMENT.md lists each line and branch and why
+  a test cannot reach it without a seam. `mise.toml` pins gcovr 8.9,
+  which the coverage job, the release gate and the devcontainer install
+  with pipx. DEVELOPMENT.md no longer lists the gate as missing.
 
 ### Changed
 

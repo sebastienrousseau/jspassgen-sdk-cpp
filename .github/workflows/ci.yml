@@ -4,7 +4,8 @@
 # measured by rust-code-analysis, and clang-tidy), build and unit tests
 # on GCC and Clang (each also with ASan and UBSan), the same tests on
 # macOS and Windows so every operating-system CSPRNG backend runs
-# (getrandom, arc4random_buf, BCryptGenRandom), the random_int fuzz
+# (getrandom, arc4random_buf, BCryptGenRandom), the line and branch
+# coverage floors of the library (GCC and gcovr), the random_int fuzz
 # target under libFuzzer, the installed CMake package, and source
 # compatibility with the last release tag.
 name: CI
@@ -146,6 +147,34 @@ jobs:
           else
             build/jspassgen_random_draws
           fi
+
+  coverage:
+    name: Coverage of the library (GCC, gcovr)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # gcovr from its PyPI release at the version mise.toml pins.
+      - name: Install gcovr 8.9
+        run: |
+          pipx install gcovr==8.9
+          echo "GCOVR=$(pipx environment --value PIPX_BIN_DIR)/gcovr" >> "$GITHUB_ENV"
+
+      - name: Tool versions
+        run: |
+          g++ --version
+          gcov --version
+          version=$("$GCOVR" --version)
+          echo "$version"
+          grep -qx 'gcovr 8\.9' <<< "$version"
+
+      # The floors and what they leave uncovered: scripts/coverage.sh and
+      # DEVELOPMENT.md ("Coverage").
+      - name: Line and branch coverage at the floors
+        run: make coverage GCOVR="$GCOVR"
 
   fuzz:
     name: Fuzz random_int (libFuzzer, ASan and UBSan)

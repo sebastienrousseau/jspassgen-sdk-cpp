@@ -43,6 +43,10 @@ to be vendored. Read
   difficulty 30, 60 lines (`make complexity`, and clang-tidy); 500 lines
   per file. No new suppressions; `scripts/complexity-baseline.json` only
   shrinks.
+- **Coverage.** `make coverage` holds the library's line and branch
+  coverage at the floors in `scripts/coverage.sh` (DEVELOPMENT.md,
+  Coverage). They only rise; never lower one, and never exclude code
+  (no exclusion marker, no wider filter) to meet it.
 - **Warnings are errors.** `-Wall -Wextra -Wpedantic -Wconversion
   -Wshadow -Werror` and MSVC `/W4 /WX`; fix the cause rather than adding
   `NOLINT` or a pragma.
