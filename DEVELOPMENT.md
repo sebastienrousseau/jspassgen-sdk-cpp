@@ -93,14 +93,22 @@ The first release is `0.0.22`.
 
 1. On `feat/v<version>`: move the version in `CMakeLists.txt` and the
    files `scripts/verify-release-versions` lists, and date the
-   `CHANGELOG.md` heading. Merge the release pull request into `main`
-   once CI is green.
-2. Tag `main` with a signed annotated tag, check it with
+   `CHANGELOG.md` heading.
+2. After `make demo` re-renders `.github/demo.gif`, publish it to the
+   cloudcdn.pro repository as
+   `clients/jspassgen-sdk-cpp/v1/images/demo-<version>.gif` and point
+   the README's demo at
+   `https://cloudcdn.pro/jspassgen-sdk-cpp/v1/images/demo-<version>.gif`.
+   Images are served only from cloudcdn.pro, which serves
+   `/<project>/v1/` as immutable with a one-year cache, so a published
+   file is never replaced: a new GIF gets a new name. Merge the release
+   pull request into `main` once CI is green.
+3. Tag `main` with a signed annotated tag, check it with
    `git verify-tag v<version>` (`KEYS.asc`) and
    `scripts/check-release-tag.sh v<version> jspassgen-sdk-cpp HEAD`,
    and push it:
    `git tag -s v<version> -m "jspassgen-sdk-cpp v<version>"`.
-3. The `check` job refuses a tag that is not annotated, not signed, not
+4. The `check` job refuses a tag that is not annotated, not signed, not
    on the checked-out commit, or whose message or version does not match
    `project(... VERSION)` in `CMakeLists.txt`. It runs `make check` with
    every tool installed, makes the source archive
@@ -108,9 +116,9 @@ The first release is `0.0.22`.
    and runs `scripts/verify-source-archive.sh` on it: the extracted
    archive builds with warnings as errors, ctest passes, and the
    `tests/package/` consumer builds against its installed package. It
-   writes `SHA256SUMS`. CI cannot verify the signature itself; step 2
+   writes `SHA256SUMS`. CI cannot verify the signature itself; step 3
    does.
-4. The `github-release` job waits for a maintainer to approve the
+5. The `github-release` job waits for a maintainer to approve the
    `release` environment, then drafts the GitHub release
    `jspassgen-sdk-cpp <version>` with the archive and `SHA256SUMS`. The
    maintainer writes the Highlights and publishes the draft.

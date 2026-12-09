@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/jspassgen-sdk-cpp/main/.github/demo.gif" alt="A terminal running the random_draws example twice: each run prints the library version, 16 random bytes from the operating system's CSPRNG as hex, and five die rolls drawn with random_int, different every run" width="100%" />
+  <img src="https://cloudcdn.pro/jspassgen-sdk-cpp/v1/images/demo-0.0.26.gif" alt="A terminal running the random_draws example twice: each run prints the library version, 16 random bytes from the operating system's CSPRNG as hex, and five die rolls drawn with random_int, different every run" width="100%" />
 </p>
 
 ---

@@ -39,6 +39,13 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
   with no global tools, and Node 24.23.0 instead of `24`, which could
   resolve to an older 24.x such as 24.14.0: 24.23.0 bundles npm 11.21.3,
   which honours `min-release-age`, and 24.14.0's npm 11.9.0 ignores it.
+- The README demo loads from cloudcdn.pro, the only host for images, as
+  `https://cloudcdn.pro/jspassgen-sdk-cpp/v1/images/demo-0.0.26.gif`,
+  instead of raw.githubusercontent.com. That path is immutable, so each
+  re-rendered GIF gets a new versioned name: `scripts/readme-check.sh`
+  requires that form, and the release runbook in DEVELOPMENT.md
+  publishes `.github/demo.gif`, still the source `make demo` renders,
+  under the new name.
 
 ### Fixed
 

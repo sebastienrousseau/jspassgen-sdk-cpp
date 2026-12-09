@@ -28,7 +28,12 @@ and says so, when they are not installed; CI always runs them.
 [VHS](https://github.com/charmbracelet/vhs) (it needs `vhs`, `ttyd` and
 `ffmpeg`). It builds `examples/random_draws.cpp` into `build-demo/` and
 runs it. Re-render the GIF in the same change as anything that alters
-what it shows, and say in the commit what it shows.
+what it shows, and say in the commit what it shows. The README shows
+it from cloudcdn.pro, the only host for images, as
+`https://cloudcdn.pro/jspassgen-sdk-cpp/v1/images/demo-<version>.gif`;
+that path is immutable, so a re-rendered GIF is published under a new
+name and the README pointed at it ([DEVELOPMENT.md](DEVELOPMENT.md),
+release model, step 2).
 
 ## Rules
 
