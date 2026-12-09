@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
-## [0.0.26] - Unreleased
+## [0.0.26] - 2026-12-10
 
 ### Added
 
@@ -77,7 +77,7 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 - The README, DEVELOPMENT.md and GOVERNANCE.md spoke of releases in the
   future tense, as written before 0.0.22; GitHub releases with a source
   archive have shipped since. The README's suite paragraph says every
-  member has shipped 0.0.25.
+  member has shipped 0.0.26.
 
 ## [0.0.25] - 2026-12-08
 
