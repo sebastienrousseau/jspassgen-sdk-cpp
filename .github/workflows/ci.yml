@@ -5,7 +5,8 @@
 # on GCC and Clang (each also with ASan and UBSan), the same tests on
 # macOS and Windows so every operating-system CSPRNG backend runs
 # (getrandom, arc4random_buf, BCryptGenRandom), the random_int fuzz
-# target under libFuzzer, and the installed CMake package.
+# target under libFuzzer, the installed CMake package, and source
+# compatibility with the last release tag.
 name: CI
 
 on:
@@ -172,3 +173,18 @@ jobs:
 
       - name: Install to a prefix, build and run a consumer against it
         run: make package-test
+
+  api:
+    name: API compatibility with the last tag (source)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The previous v* tag's examples and public-header tests, compiled
+      # and linked against this tree; passes when there is no tag yet.
+      - name: Compile and link the last release's callers
+        run: make api-check

@@ -278,6 +278,7 @@ git clone https://github.com/sebastienrousseau/jspassgen-sdk-cpp.git
 cd jspassgen-sdk-cpp
 make check          # versions, format, file size, complexity, -Werror build, ctest, example, clang-tidy
 make package-test   # install to a prefix, build and run a consumer with find_package
+make api-check      # compile and link the last release's examples and tests against this tree
 make demo           # re-render .github/demo.gif with VHS
 ```
 
@@ -285,8 +286,9 @@ make demo           # re-render .github/demo.gif with VHS
 -Werror` and runs the GoogleTest suite through ctest. clang-format,
 clang-tidy and rust-code-analysis run when installed and say so when they
 are not. CI adds GCC and Clang builds with ASan and UBSan, macOS and
-Windows builds, the package test, CodeQL, Scorecard, the DCO check and
-the docs lint. [`DEVELOPMENT.md`](DEVELOPMENT.md) maps every CI gate to
+Windows builds, the package test, the API compatibility check against
+the last release tag, CodeQL, Scorecard, the DCO check and the docs
+lint. [`DEVELOPMENT.md`](DEVELOPMENT.md) maps every CI gate to
 its local command.
 
 ---

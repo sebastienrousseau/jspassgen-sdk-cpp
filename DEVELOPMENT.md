@@ -34,6 +34,7 @@ parse the libstdc++ headers of GCC 16.
 | macOS and Windows (`ci.yml`, `platforms`) | `cmake -S . -B build -DJSPASSGEN_WERROR=ON && cmake --build build && ctest --test-dir build` | The `arc4random_buf` and `BCryptGenRandom` backends |
 | Fuzz `random_int` (`ci.yml`, `fuzz`) | `make fuzz CXX=clang++-18` (`FUZZ_SECONDS`, default 60) | The libFuzzer target `tests/fuzz/random_int_fuzz.cpp`, built with ASan and UBSan, holds the `random_int` contract for 60 seconds of generated input |
 | Installed CMake package (`ci.yml`, `package`) | `make package-test` | `cmake --install`, then `find_package(jspassgen CONFIG)` from `tests/package/` |
+| API compatibility with the last tag (`ci.yml`, `api`) | `make api-check` | The previous `v*` tag's `examples/` and its tests that include only public headers compile and link, without running, against this tree; passes when there is no earlier tag |
 | Markdown, spelling, licences, README shape, links (`docs-lint.yml`) | `npx markdownlint-cli2 "**/*.md"`, `codespell`, `reuse lint`, `scripts/readme-check.sh`, `lychee --offline '**/*.md'` | Style, typos, SPDX on every file, the README template, intra-repo links |
 | CodeQL (`codeql.yml`), Scorecard (`scorecard.yml`), DCO (`dco.yml`) | none | Static analysis, supply-chain score, `Signed-off-by` on every commit |
 | Release, on a pushed `v*` tag (`release.yml`, `check`) | `scripts/check-release-tag.sh v<version> jspassgen-sdk-cpp HEAD`, `make check`, then `scripts/verify-source-archive.sh <archive> <work-dir>` on a `git archive` of the tag | The tag, the gate, and that the source archive builds, tests and installs on its own |
@@ -42,12 +43,25 @@ parse the libstdc++ headers of GCC 16.
 complexity, the `-Werror` build, ctest, the example and clang-tidy. A
 tool that is not installed is reported and skipped; CI always has it.
 
+`make api-check` (`scripts/api-check.sh`) checks source compatibility,
+since the SDK ships as source
+([ADR 0002](docs/adr/0002-cmake-package-github-release-no-registry.md)).
+It takes the last `v*` tag before the version in `CMakeLists.txt`
+(`git describe`), keeps that release's `examples/` and the `tests/`
+files whose quoted includes are all public headers (`jspassgen/...`)
+or the test support (`support/...`), and compiles and links them
+against this tree's headers and library (`tests/api/CMakeLists.txt`).
+It does not run them: their version assertions change every release.
+Any compile or link error fails it, a deliberate break included, which
+the `0.0.x` lifecycle allows
+([Stability guarantees](README.md#stability-guarantees)). It needs
+the tags, so it refuses a shallow clone.
+
 Not here yet, because there is nothing for them to run: a coverage gate
 (the OS error paths cannot be reached by a test without a seam, which
-the generators' design should settle first), a rendered manual,
-benchmarks and an API compatibility check (no release to compare
-against). Each arrives with the code that gives it something
-to check.
+the generators' design should settle first), a rendered manual and
+benchmarks. Each arrives with the code that gives it something to
+check.
 
 ## Test layout
 
@@ -59,6 +73,7 @@ to check.
 | `tests/version_test.cpp` | `kVersion` matches `CMakeLists.txt` | Nothing |
 | `tests/support/` | Pearson's chi-square statistic | Nothing |
 | `tests/package/` | A consumer of the installed package | `make package-test` |
+| `tests/api/` | The previous release's examples and public-header tests, built against this tree | `make api-check` and the `v*` tags |
 
 The statistical tests compare against the chi-square critical value at
 p = 1e-9: a correct source fails one by chance about once in a billion

@@ -8,6 +8,18 @@ advance in `0.0.1` steps in lockstep with the jspassgen suite.
 
 ## [0.0.26] - Unreleased
 
+### Added
+
+- `make api-check` and the CI `api` job: source compatibility with the
+  previous release, since the SDK ships as source (ADR 0002).
+  `scripts/api-check.sh` takes the last `v*` tag before the version in
+  `CMakeLists.txt` and compiles and links, without running, that
+  release's `examples/` and the tests that include only public headers
+  against this tree's headers and library (`tests/api/`). Any compile
+  or link error fails it; with no earlier tag it says so and passes.
+  Against v0.0.25 it builds 2 programs and 3 test files. DEVELOPMENT.md
+  no longer lists the check as missing for want of a release.
+
 ### Changed
 
 - Version 0.0.26, in lockstep with the jspassgen suite: `CMakeLists.txt`,

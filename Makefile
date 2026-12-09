@@ -17,14 +17,15 @@ BUILD_TYPE   ?= Debug
 CMAKE_ARGS   ?=
 PKG_DIR      ?= build-package
 FUZZ_DIR     ?= build-fuzz
+API_DIR      ?= build-api
 FUZZ_SECONDS ?= 60
 FUZZ_FLAGS   ?= -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=undefined
 
 SOURCES = $(shell find include src tests examples -type f \( -name '*.cpp' -o -name '*.hpp' \) | sort)
 TIDY_SOURCES = $(shell find src tests examples -type f -name '*.cpp' -not -path 'tests/package/*' | sort)
 
-.PHONY: check configure build test example package-test fuzz demo format format-check \
-        filesize versions complexity tidy clean
+.PHONY: check configure build test example package-test api-check fuzz demo format \
+        format-check filesize versions complexity tidy clean
 
 check: versions format-check filesize complexity test example tidy
 
@@ -54,6 +55,12 @@ package-test:
 	  -DCMAKE_PREFIX_PATH=$(abspath $(PKG_DIR))/prefix
 	$(CMAKE) --build $(PKG_DIR)/consumer
 	$(PKG_DIR)/consumer/consumer
+
+# Source compatibility with the previous v* release: its examples and
+# the tests that include only public headers, compiled and linked (not
+# run) against this tree. Passes when there is no earlier tag.
+api-check:
+	CMAKE=$(CMAKE) ./scripts/api-check.sh $(API_DIR)
 
 # Build the random_int() libFuzzer target with Clang (CXX=clang++),
 # ASan and UBSan, and fuzz it for FUZZ_SECONDS. ctest replays its seed
@@ -101,4 +108,4 @@ tidy: configure
 	else echo "$(CLANG_TIDY) not found: clang-tidy skipped (CI runs it)"; fi
 
 clean:
-	rm -rf $(BUILD_DIR) $(PKG_DIR) $(FUZZ_DIR) build-demo
+	rm -rf $(BUILD_DIR) $(PKG_DIR) $(FUZZ_DIR) $(API_DIR) build-demo

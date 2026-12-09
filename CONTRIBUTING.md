@@ -15,6 +15,7 @@ Everything CI checks, you can run locally:
 ```sh
 make check            # versions, format, file size, complexity, -Werror build, ctest, example, clang-tidy
 make package-test     # the installed CMake package
+make api-check        # the last release's examples and tests still compile and link
 ```
 
 `make check` skips clang-format, clang-tidy and rust-code-analysis-cli,
