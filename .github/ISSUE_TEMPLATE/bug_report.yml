@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: Version or commit
-      placeholder: "0.0.25"
+      placeholder: "0.0.26"
     validations:
       required: true
   - type: input

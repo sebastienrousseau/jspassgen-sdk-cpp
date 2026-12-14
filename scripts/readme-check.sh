@@ -4,10 +4,14 @@
 # Fails unless README.md follows the suite's README template: a centred
 # plain-text h1 (the repository name), the template's
 # second-level headings in its order (plus an optional "Development version" after Contents), no unresolved {{UPPER_SNAKE_CASE}} variable
-# outside code, and the demo block (an absolute URL to
-# .github/demo.gif, as the template requires for registries) between the
-# badge row and the Contents. The heading list is the template's; change
-# both together.
+# outside code, and the demo block between the badge row and the
+# Contents. The demo is served from cloudcdn.pro, the only host for
+# images (an absolute URL, as the template requires for registries), as
+# https://cloudcdn.pro/<repository>/v1/images/demo-<x.y.z>.gif: that
+# path is immutable, so each new GIF gets a new name.
+# .github/demo.gif stays its source, which `make demo` renders and the
+# release runbook (DEVELOPMENT.md) publishes. The heading list is the
+# template's; change both together.
 #
 # Usage: scripts/readme-check.sh [README.md]
 set -euo pipefail
@@ -56,13 +60,14 @@ tokens=$(printf '%s\n' "$outside_code" | sed "s/${bt}[^${bt}]*${bt}//g" |
   grep -oE '\{\{ *[A-Z][A-Z0-9_]* *\}\}' || true)
 [ -z "$tokens" ] || { echo "readme-check: unresolved template variables: $tokens" >&2; exit 1; }
 
-demo='^  <img src="https://raw\.githubusercontent\.com/[^"]*/\.github/demo\.gif" alt="[^"][^"]*" width="100%" />$'
+demo_url="https://cloudcdn\\.pro/${title}/v1/images/demo-[0-9]+\\.[0-9]+\\.[0-9]+\\.gif"
+demo='^  <img src="'"$demo_url"'" alt="[^"][^"]*" width="100%" />$'
 demo_line=$(grep -nE "$demo" "$readme" | head -1 | cut -d: -f1 || true)
 last_badge=$(grep -n '<img src="https://img.shields.io/' "$readme" | tail -1 | cut -d: -f1 || true)
 contents=$(grep -n '^## Contents$' "$readme" | head -1 | cut -d: -f1 || true)
 if [ -z "$demo_line" ] || [ -z "$last_badge" ] || [ -z "$contents" ] ||
   [ "$demo_line" -lt "$last_badge" ] || [ "$demo_line" -gt "$contents" ]; then
-  echo "readme-check: no demo block between the badge row and Contents" >&2
+  echo "readme-check: no demo block (https://cloudcdn.pro/${title}/v1/images/demo-<x.y.z>.gif) between the badge row and Contents" >&2
   exit 1
 fi
 [ -f .github/demo.gif ] || { echo "readme-check: .github/demo.gif is missing; run make demo" >&2; exit 1; }

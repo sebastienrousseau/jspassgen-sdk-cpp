@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <stdexcept>
 #include <string>
 
@@ -25,7 +26,7 @@ std::uint64_t read_word(const std::uint8_t* bytes) {
 }
 
 // Thrown when uniform_below() asks for more words than the input holds.
-struct DrawsExhausted {};
+struct DrawsExhausted : std::exception {};
 
 // The words after `max`, handed out in order, counting how many were
 // taken.

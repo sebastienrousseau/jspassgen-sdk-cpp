@@ -4,8 +4,10 @@
 # measured by rust-code-analysis, and clang-tidy), build and unit tests
 # on GCC and Clang (each also with ASan and UBSan), the same tests on
 # macOS and Windows so every operating-system CSPRNG backend runs
-# (getrandom, arc4random_buf, BCryptGenRandom), the random_int fuzz
-# target under libFuzzer, and the installed CMake package.
+# (getrandom, arc4random_buf, BCryptGenRandom), the line and branch
+# coverage floors of the library (GCC and gcovr), the random_int fuzz
+# target under libFuzzer, the installed CMake package, and source
+# compatibility with the last release tag.
 name: CI
 
 on:
@@ -33,11 +35,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # clang-tidy from the PyPI wheel mise.toml pins, so CI and local
+      # runs report the same findings.
+      - name: Install clang-tidy 23.1.6
+        run: |
+          pipx install clang-tidy==23.1.6
+          echo "CLANG_TIDY=$(pipx environment --value PIPX_BIN_DIR)/clang-tidy" >> "$GITHUB_ENV"
+
       - name: Tool versions
         run: |
           cmake --version
           clang-format-18 --version
-          clang-tidy-18 --version
+          "$CLANG_TIDY" --version
+          "$CLANG_TIDY" --version | grep -q 'LLVM version 23\.1\.6$'
 
       - name: Version files agree
         run: make versions
@@ -63,7 +73,7 @@ jobs:
         run: make complexity
 
       - name: clang-tidy (bugprone, performance, complexity ceilings)
-        run: make tidy CLANG_TIDY=clang-tidy-18
+        run: make tidy CLANG_TIDY="$CLANG_TIDY"
 
   build:
     name: Build and unit tests (${{ matrix.name }})
@@ -138,6 +148,34 @@ jobs:
             build/jspassgen_random_draws
           fi
 
+  coverage:
+    name: Coverage of the library (GCC, gcovr)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # gcovr from its PyPI release at the version mise.toml pins.
+      - name: Install gcovr 8.9
+        run: |
+          pipx install gcovr==8.9
+          echo "GCOVR=$(pipx environment --value PIPX_BIN_DIR)/gcovr" >> "$GITHUB_ENV"
+
+      - name: Tool versions
+        run: |
+          g++ --version
+          gcov --version
+          version=$("$GCOVR" --version)
+          echo "$version"
+          grep -qx 'gcovr 8\.9' <<< "$version"
+
+      # The floors and what they leave uncovered: scripts/coverage.sh and
+      # DEVELOPMENT.md ("Coverage").
+      - name: Line and branch coverage at the floors
+        run: make coverage GCOVR="$GCOVR"
+
   fuzz:
     name: Fuzz random_int (libFuzzer, ASan and UBSan)
     runs-on: ubuntu-24.04
@@ -164,3 +202,18 @@ jobs:
 
       - name: Install to a prefix, build and run a consumer against it
         run: make package-test
+
+  api:
+    name: API compatibility with the last tag (source)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The previous v* tag's examples and public-header tests, compiled
+      # and linked against this tree; passes when there is no tag yet.
+      - name: Compile and link the last release's callers
+        run: make api-check
